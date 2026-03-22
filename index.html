@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+<script>
+  // STEP 5: Apna Config Yahan Paste Karein (Jo aapne Step 2 me copy kiya tha)
+  var firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+    databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+    projectId: "YOUR_PROJECT_ID",
+    storageBucket: "YOUR_PROJECT_ID.appspot.com",
+    messagingSenderId: "YOUR_SENDER_ID",
+    appId: "YOUR_APP_ID"
+  };
+
+  // Firebase Initialize Karein
+  firebase.initializeApp(firebaseConfig);
+  var database = firebase.database();
+
+  // Data Update Karne ka Function (Button ke liye)
+  function updateSupplyStatus(statusValue) {
+      database.ref('supply/status').set(statusValue);
+  }
+
+  // Live Data Receive Karne ka Function (Sabhi Mobile ke liye)
+  database.ref('supply/status').on('value', (snapshot) => {
+      const liveStatus = snapshot.val();
+      const box = document.getElementById('statusDisplay');
+      
+      if(liveStatus == "ON") {
+          box.innerText = "सप्लाई चालू है ✅";
+          box.style.background = "#4caf50";
+      } else {
+          box.innerText = "सप्लाई बंद है ❌";
+          box.style.background = "#f44336";
+      }
+  });
+</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>PHED पोर्टल - राजस्थान</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --blue: #004d99; --green: #28a745; --red: #dc3545; --yellow: #ffc107; --bg: #f8f9fa; }
+        body { font-family: 'Noto Sans Devanagari', sans-serif; margin: 0; background: var(--bg); color: #333; overflow-x: hidden; }
+        
+        /* Full Dashboard */
+        #full-live-display { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #001a33; color: white; z-index: 5000; overflow-y: auto; padding: 20px; box-sizing: border-box; }
+        .supply-card { background: rgba(255,255,255,0.05); border-left: 15px solid var(--green); margin-bottom: 25px; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border-top: 1px solid rgba(255,255,255,0.1); }
+        .supply-card.finished { border-left-color: #6c757d; opacity: 0.7; }
+        .supply-card h2 { font-size: 35px; color: var(--yellow); margin: 0; }
+        .supply-card p { font-size: 24px; margin: 10px 0; }
+
+        .header { background: linear-gradient(90deg, #003366, #0059b3); color: white; padding: 20px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+        .container { max-width: 1100px; margin: 20px auto; padding: 15px; }
+
+        .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; }
+        .menu-icon { background: white; border-radius: 25px; padding: 30px; text-align: center; cursor: pointer; box-shadow: 0 5px 15px rgba(0,0,0,0.1); border-bottom: 8px solid #ccc; transition: 0.3s; }
+        .menu-icon:hover { transform: translateY(-7px); border-bottom: 8px solid var(--blue); }
+        .menu-icon i { font-size: 50px; display: block; margin-bottom: 10px; }
+
+        .section { display: none; background: white; padding: 25px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); margin-top: 20px; animation: slideIn 0.5s ease-out; }
+        .active { display: block; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        input, select, textarea { width: 100%; padding: 15px; margin: 10px 0; border: 2px solid #ddd; border-radius: 12px; font-size: 16px; box-sizing: border-box; }
+        .btn { border: none; padding: 15px 25px; color: white; border-radius: 12px; font-size: 18px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .btn-full { width: 100%; }
+        .btn-blue { background: var(--blue); } .btn-green { background: var(--green); } .btn-red { background: var(--red); } .btn-dark { background: #333; }
+        .btn-gray { background: #6c757d; margin-bottom: 15px; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; background: white; border-radius: 10px; overflow: hidden; }
+        th, td { border-bottom: 1px solid #eee; padding: 15px; text-align: left; }
+        th { background: #e9ecef; }
+
+        .badge { padding: 8px 12px; border-radius: 8px; font-weight: bold; font-size: 12px; display: inline-block; }
+        .badge-red { background: #f8d7da; color: #721c24; }
+        .badge-yellow { background: #fff3cd; color: #856404; }
+        .badge-green { background: #d4edda; color: #155724; }
+
+        .time-msg { color: var(--yellow); font-weight: bold; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+<!-- FULL SCREEN DASHBOARD -->
+<div id="full-live-display">
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 10px;">
+        <h1 style="color:var(--yellow);"><span style="background:red; width:15px; height:15px; border-radius:50%; display:inline-block; animation: blink 1s infinite;"></span> पीएचईडी लाईव डैशबोर्ड</h1>
+        <button class="btn btn-red" onclick="hideLive()">X बंद करें</button>
+    </div>
+    <div id="live-time-display" style="text-align: right; margin:10px 0; font-size: 22px;"></div>
+    <div id="live-cards-container"></div>
+</div>
+
+<div class="header">
+    <h1>PHED स्मार्ट पेयजल पोर्टल <small>(सूरतगढ़)</small></h1>
+    <p>पब्लिक हेल्थ इंजीनियरिंग विभाग - उपखण्ड सूरतगढ </p>
+</div>
+
+<div class="container">
+    
+    <!-- HOME MENU -->
+    <div id="home-menu" class="card-grid active">
+        <div class="menu-icon" style="border-color: var(--yellow);" onclick="showLive()"><i>📡</i><h3>लाईव सप्लाई</h3></div>
+        <div class="menu-icon" style="border-color: var(--green);" onclick="showSec('c-login')"><i>👤</i><h3>उपभोक्ता</h3></div>
+        <div class="menu-icon" style="border-color: var(--blue);" onclick="showSec('s-login', 'Lineman')"><i>🔧</i><h3>वॉल्वमैन</h3></div>
+        <div class="menu-icon" style="border-color: var(--red);" onclick="showSec('s-login', 'Contractor')"><i>🏗️</i><h3>ठेकेदार</h3></div>
+        <div class="menu-icon" style="border-color: var(--dark);" onclick="showSec('s-login', 'Admin')"><i>🏢</i><h3>एडमिन</h3></div>
+    </div>
+
+    <!-- CONSUMER SECTION -->
+    <div id="c-login" class="section">
+        <button class="btn btn-gray" onclick="goHome()">← मुख्य मेनू</button>
+        <h2>उपभोक्ता लॉगिन</h2>
+        <input type="text" id="log-id" placeholder="12-अंकीय ID कोड">
+        <input type="password" id="log-pass" placeholder="पासवर्ड">
+        <button class="btn btn-blue btn-full" onclick="doLogin('consumer')">प्रवेश करें</button>
+        <p onclick="showSec('c-reg')" style="text-align:center; color:var(--blue); cursor:pointer; font-weight:bold;">नया पंजीकरण (New ID Registration)</p>
+        <p onclick="forgetPass()" style="text-align:center; color:var(--red); cursor:pointer;">पासवर्ड भूल गए?</p>
+    </div>
+
+    <div id="c-reg" class="section">
+        <button class="btn btn-gray" onclick="showSec('c-login')">← वापस</button>
+        <h2>नया रजिस्ट्रेशन</h2>
+        <input type="text" id="reg-id" placeholder="12-अंकीय कनेक्शन आईडी" maxlength="12">
+        <input type="text" id="reg-name" placeholder="पूरा नाम">
+        <input type="tel" id="reg-mob" placeholder="मोबाईल नंबर" maxlength="10">
+        <select id="reg-zone-sel"></select>
+        <input type="password" id="reg-pass" placeholder="नया पासवर्ड बनाएँ">
+        <button class="btn btn-green btn-full" onclick="doReg()">सफलतापूर्वक रजिस्टर करें</button>
+    </div>
+
+    <!-- STAFF LOGIN -->
+    <div id="s-login" class="section">
+        <button class="btn btn-gray" onclick="goHome()">← मुख्य मेनू</button>
+        <h2 id="s-title">स्टाफ लॉगिन</h2>
+        <input type="text" id="si" placeholder="User ID">
+        <input type="password" id="sp" placeholder="पासवर्ड">
+        <button class="btn btn-dark btn-full" onclick="doLogin('staff')">प्रवेश करें</button>
+    </div>
+
+    <!-- DASHBOARDS -->
+    <div id="consumer-dash" class="section">
+        <h2 id="u-welcome">नमस्ते</h2>
+        <div id="u-supply-box" style="background:#fff3cd; padding:15px; border-radius:15px; border-left:8px solid var(--yellow); font-weight:bold;"></div>
+        
+        <h3>शिकायत दर्ज करें (Add Complaint)</h3>
+        <select id="uc-type">
+            <option>पेयजल प्राप्त नहीं हो रहा है</option>
+            <option>पाईप लाईन लिकेज</option>
+            <option>गंदा पानी</option>
+            <option>पाइप ब्लॉकेज</option>
+            <option>मीटर क्षति</option>
+        </select>
+        <textarea id="uc-desc" placeholder="अपनी शिकायत का विवरण लिखें..."></textarea>
+        <button class="btn btn-red btn-full" onclick="addComp()">शिकायत सबमिट करें</button>
+        
+        <h3 style="margin-top:20px;">आपकी शिकायतें एवं समाधान</h3>
+        <div id="u-jobs-view"></div>
+        <button class="btn btn-dark" onclick="logout()" style="margin-top:20px;">लॉगआउट</button>
+    </div>
+
+    <div id="lineman-dash" class="section">
+        <h2 id="l-zone-title">वॉल्वमैन</h2>
+        <div style="background:#e8f0fe; padding:20px; border-radius:15px;">
+            <label>सप्लाई शुरू समय:</label>
+            <input type="time" id="ls">
+            <label>सप्लाई बंद/पूर्ण समय:</label>
+            <input type="time" id="le">
+            <label>वर्तमान स्थिति:</label>
+            <select id="lst">
+                <option value="Normal">सामान्य सप्लाई</option>
+                <option value="Changed">समय परिवर्तन (तकनीकी कारण)</option>
+                <option value="Leakage">लिकेज: सप्लाई बंद</option>
+                <option value="Cancelled">आज सप्लाई स्थगित</option>
+            </select>
+            <button class="btn btn-blue btn-full" onclick="upSup()">लाईव डेशबोर्ड अपडेट करें</button>
+        </div>
+        <button class="btn btn-dark" onclick="logout()" style="margin-top: 15px;">लॉगआउट</button>
+    </div>
+
+    <div id="contractor-dash" class="section">
+        <h2>ठेकेदार पोर्टल (Jobs)</h2>
+        <div id="c-job-view"></div>
+        <button class="btn btn-dark" onclick="logout()" style="margin-top: 15px;">लॉगआउट</button>
+    </div>
+
+    <div id="admin-dash" class="section">
+        <h2>एडमिन कंट्रोल</h2>
+        <div class="card-grid">
+            <button class="btn btn-blue" onclick="adm('jobs')">जॉब ऑर्डर</button>
+            <button class="btn btn-blue" onclick="adm('staff')">स्टाफ</button>
+            <button class="btn btn-green" onclick="dnRep()">Excel रिपोर्ट (हिन्दी/ENG)</button>
+            <button class="btn btn-red" onclick="chAdmP()">पासवर्ड बदलें</button>
+        </div>
+        <div id="adm-view" style="margin-top:20px;"></div>
+        <button class="btn btn-dark" onclick="logout()" style="margin-top: 15px;">लॉगआउट</button>
+    </div>
+
+</div>
+
+<script>
+    // --- DATABASE (Persistent LocalStorage) ---
+    let db = JSON.parse(localStorage.getItem('PHED_MASTER_DB_V2')) || {
+        users: { 
+            "admin": { id: "admin", pass: "admin", name: "PHED Admin", role: "Admin" },
+            "v1": { id: "v1", pass: "123", name: "रमेश कुमार", role: "Lineman", zone: "सूरतगढ़ - जोन A", mob: "9876543210" },
+            "c1": { id: "c1", pass: "123", name: "श्री खाटू कंस्ट्रक्शन", role: "Contractor", task: "पेयजल लिकेज", mob: "9988776655" }
+        },
+        zones: ["सूरतगढ़ - जोन A", "सूरतगढ़ - जोन B", "सूरतगढ़ - जोन C"],
+        supply: { "सूरतगढ़ - जोन A": { start: "08:00", end: "10:00", status: "Normal" } },
+        complaints: []
+    };
+
+    function save() { localStorage.setItem('PHED_MASTER_DB_V2', JSON.stringify(db)); }
+    function goHome() { document.querySelectorAll('.section').forEach(s => s.classList.remove('active')); document.getElementById('home-menu').classList.add('active'); }
+    function showSec(i, r = '') { document.querySelectorAll('.section, #home-menu').forEach(s => s.classList.remove('active')); document.getElementById(i).classList.add('active'); if(r) document.getElementById('s-title').innerText = r + " लॉगिन"; }
+
+    // --- TIME MONITOR (1s Intervals) ---
+    function getTimeHM() { let d = new Date(); return d.getHours().toString().padStart(2,'0') + ":" + d.getMinutes().toString().padStart(2,'0'); }
+
+    function getLiveStatus(z) {
+        let s = db.supply[z];
+        if(!s || !s.end) return "No Info";
+        let now = getTimeHM();
+        if(s.status == 'Leakage' || s.status == 'Cancelled') return "❌ सप्लाई बंद/बाधित";
+        if(now > s.end) return "✅ पेयजल सप्लाई सम्पन्न हो गई है";
+        if(now >= s.start && now <= s.end) return "💧 पेयजल सप्लाई चालू है...";
+        return `⏰ सप्लाई समय: ${s.start} - ${s.end}`;
+    }
+
+    setInterval(() => {
+        if(document.getElementById('full-live-display').style.display == 'block') renderLiveCards();
+        document.getElementById('live-time-display').innerText = "वर्तमान समय: " + new Date().toLocaleTimeString();
+        if(document.getElementById('consumer-dash').classList.contains('active') && curUser) {
+            document.getElementById('u-supply-box').innerText = `📍 ${curUser.zone} | स्थिति: ${getLiveStatus(curUser.zone)}`;
+        }
+    }, 1000);
+
+    // --- LOGISTICS ---
+    let curUser = null;
+    function doLogin(t) {
+        let i = (t=='consumer') ? document.getElementById('log-id').value : document.getElementById('si').value;
+        let p = (t=='consumer') ? document.getElementById('log-pass').value : document.getElementById('sp').value;
+        let u = db.users[i];
+        if(u && u.pass == p) {
+            curUser = u;
+            if(u.role == 'Admin') adm('jobs');
+            else if(u.role == 'Lineman') { showSec('lineman-dash'); document.getElementById('l-zone-title').innerText = "वॉल्वमैन: " + u.zone; }
+            else if(u.role == 'Contractor') openCDash();
+            else openUDash();
+        } else alert("गलत ID या पासवर्ड!");
+    }
+
+    function doReg() {
+        let id = document.getElementById('reg-id').value;
+        if(db.users[id]) return alert("यह ID पहले से है!");
+        db.users[id] = { id, name: document.getElementById('reg-name').value, mob: document.getElementById('reg-mob').value, zone: document.getElementById('reg-zone-sel').value, pass: document.getElementById('reg-pass').value, role: "Consumer" };
+        save(); alert("रजिस्ट्रेशन सफल!"); showSec('c-login');
+    }
+
+    // --- CONSUMER COMPLAINTS & FEEDBACK ---
+    function addComp() {
+        let c = {
+            id: Date.now(), uId: curUser.id, uName: curUser.name, uZone: curUser.zone, uMob: curUser.mob,
+            type: document.getElementById('uc-type').value, desc: document.getElementById('uc-desc').value,
+            status: "S-Admin", time: new Date().toLocaleString(), feedback: ""
+        };
+        db.complaints.push(c); save(); alert("शिकायत भेजी गई!"); openUDash();
+    }
+
+    function openUDash() {
+        showSec('consumer-dash');
+        document.getElementById('u-welcome').innerText = "नमस्ते, " + curUser.name;
+        let h = "<table><tr><th>शिकायत</th><th>Status</th><th>Action</th></tr>";
+        db.complaints.filter(c => c.uId == curUser.id).forEach(c => {
+            let statusBadge = `<span class="badge badge-red">लंबित</span>`;
+            if(c.status == 'Assigned') statusBadge = `<span class="badge badge-yellow">ठेकेदार कार्यरत</span>`;
+            if(c.status == 'Solved-By-C') statusBadge = `<span class="badge badge-green">सत्यापन हेतु</span>`;
+            if(c.status == 'Verified') statusBadge = `<span class="badge badge-green">✅ पूर्णतया हल</span>`;
+            if(c.status == 'Rejected') statusBadge = `<span class="badge badge-red">❌ असंतुष्ट (Admin रिव्यू)</span>`;
+
+            let btn = (c.status == 'Solved-By-C') ? `
+                <button class="btn btn-green" style="padding:5px; font-size:12px;" onclick="feed(${c.id}, 'Verified')">संतुष्ट</button>
+                <button class="btn btn-dark" style="padding:5px; font-size:12px;" onclick="feed(${c.id}, 'Rejected')">असंतुष्ट</button>
+            ` : '--';
+            
+            h += `<tr><td>${c.type}<br><small>${c.time}</small></td><td>${statusBadge}</td><td>${btn}</td></tr>`;
+        });
+        document.getElementById('u-jobs-view').innerHTML = h + "</table>";
+    }
+
+    function feed(id, stat) {
+        let c = db.complaints.find(x => x.id == id);
+        if(stat == 'Rejected') {
+            let r = prompt("असंतुष्टि का कारण लिखें:");
+            if(!r) return;
+            c.feedback = r;
+        }
+        c.status = stat; save(); alert("प्रतिक्रिया दर्ज की गई!"); openUDash();
+    }
+
+    // --- CONTRACTOR PANEL WITH PHOTO ---
+    function openCDash() {
+        showSec('contractor-dash');
+        let h = "";
+        db.complaints.filter(c => (c.status == 'Assigned' || c.status == 'Rejected') && c.cId == curUser.id).forEach((c, idx) => {
+            h += `<div style="background:#fff; padding:20px; border:2px solid #ddd; border-radius:15px; margin-bottom:15px;">
+                <b style="color:var(--red);">🚩 समस्या: ${c.type}</b><br>
+                क्षेत्र: ${c.uZone} | उपभोक्ता: ${c.uName}<br>
+                ${c.feedback ? `<p style="color:red"><b>असंतुष्टि कारण:</b> ${c.feedback}</p>` : ''}
+                <hr>
+                <label>📷 समाधान का फोटो चुने:</label>
+                <input type="file" id="f-${c.id}" accept="image/*">
+                <button class="btn btn-green btn-full" onclick="cSolve(${c.id})">GPS + फोटो के साथ हल करें</button>
+            </div>`;
+        });
+        document.getElementById('c-job-view').innerHTML = h || "कोई पेंडिंग कार्य नहीं है।";
+    }
+
+    function cSolve(id) {
+        let photo = document.getElementById('f-' + id).files[0];
+        if(!photo) return alert("कृपया फोटो अपलोड करें!");
+        
+        navigator.geolocation.getCurrentPosition(p => {
+            let c = db.complaints.find(x => x.id == id);
+            c.status = "Solved-By-C";
+            c.gps = p.coords.latitude.toFixed(5) + "," + p.coords.longitude.toFixed(5);
+            c.photoName = photo.name;
+            save(); alert("समाधान सफल! उपभोक्ता पुष्टि का इंतज़ार करें।"); openCDash();
+        });
+    }
+
+    // --- ADMIN CONTROLS ---
+    function adm(t) {
+        showSec('admin-dash');
+        let h = "";
+        if(t == 'jobs') {
+            h = "<h3>जॉब ऑर्डर मैनेजमेंट</h3><table><tr><th>User</th><th>समस्या</th><th>Assign To</th></tr>";
+            db.complaints.filter(c => c.status == 'S-Admin').forEach((c, i) => {
+                let cons = Object.values(db.users).filter(f => f.role == 'Contractor');
+                h += `<tr><td>${c.uName}<br>${c.uZone}</td><td>${c.type}</td><td>
+                    <select id="sc-${c.id}">${cons.map(cn => `<option value="${cn.id}">${cn.name} (${cn.task})</option>`)}</select>
+                    <button class="btn btn-blue" style="padding:5px 10px; font-size:12px;" onclick="ass(${c.id})">जॉब दें</button>
+                </td></tr>`;
+            });
+            h += "</table>";
+        } else if(t=='staff') {
+            h = `<h3>स्टाफ/ठेकेदार प्रबंधन</h3><input id="mi" placeholder="ID"> <input id="mn" placeholder="Name"> <input id="mm" placeholder="Mob"> <input id="mp" placeholder="Pass">
+                <select id="mr"><option value="Lineman">वॉल्वमैन</option><option value="Contractor">ठेकेदार</option></select>
+                <button class="btn btn-blue btn-full" onclick="svStaff()">Add/Modify</button>
+                <table><tr><th>ID</th><th>नाम/रोल</th><th>Action</th></tr>`;
+            for(let k in db.users) if(db.users[k].role != 'Admin' && db.users[k].role != 'Consumer') 
+                h += `<tr><td>${k}</td><td>${db.users[k].name}<br><small>${db.users[k].role}</small></td><td><button onclick="edS('${k}')">🖋️</button> <button onclick="dlS('${k}')">🗑️</button></td></tr>`;
+            h += "</table>";
+        }
+        document.getElementById('adm-view').innerHTML = h;
+    }
+
+    function ass(id) {
+        let cid = document.getElementById('sc-' + id).value;
+        let c = db.complaints.find(x => x.id == id);
+        c.status = "Assigned"; c.cId = cid; save(); adm('jobs');
+    }
+
+    function svStaff() {
+        let i = document.getElementById('mi').value;
+        db.users[i] = { id: i, name: document.getElementById('mn').value, mob: document.getElementById('mm').value, pass: document.getElementById('mp').value, role: document.getElementById('mr').value, zone: db.zones[0], task: "General" };
+        save(); adm('staff');
+    }
+
+    // --- REPORT DOWNLOAD (CSV B.O.M UTF-8) ---
+    function dnRep() {
+        let csv = "\ufeffID,Name,Mobile,Area,Type,Status,GPS,Photo,Date\n";
+        db.complaints.forEach(c => {
+            csv += `${c.id},${c.uName},${c.uMob},${c.uZone},${c.type},${c.status},"${c.gps||''}",${c.photoName||''},${c.time}\n`;
+        });
+        let b = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+        let u = URL.createObjectURL(b);
+        let a = document.createElement('a'); a.href = u; a.download = 'PHED_Report.csv'; a.click();
+    }
+
+    function upSup() {
+        db.supply[curUser.zone] = { start: document.getElementById('ls').value, end: document.getElementById('le').value, status: document.getElementById('lst').value };
+        save(); alert("लाइव अपडेट कर दिया गया है!");
+    }
+
+    function showLive() { document.getElementById('full-live-display').style.display='block'; renderLiveCards(); }
+    function hideLive() { document.getElementById('full-live-display').style.display='none'; }
+
+    function renderLiveCards() {
+        let h = "";
+        db.zones.forEach(z => {
+            let statusText = getLiveStatus(z);
+            let isDone = statusText.includes("सम्पन्न");
+            h += `<div class="supply-card ${isDone ? 'finished' : ''}">
+                <h2>📍 क्षेत्र: ${z}</h2><hr style="opacity:0.2">
+                <p>Status: <b>${statusText}</b></p>
+                <p>⏰ समय: ${db.supply[z] ? db.supply[z].start + " से " + db.supply[z].end : '--'}</p>
+            </div>`;
+        });
+        document.getElementById('live-cards-container').innerHTML = h;
+    }
+
+    function forgetPass() {
+        let i = prompt("ID कोड डालें:"); let m = prompt("मोबाइल डालें:");
+        let u = db.users[i]; if(u && u.mob == m) alert("पासवर्ड: " + u.pass); else alert("गलत विवरण!");
+    }
+
+    function logout() { curUser = null; goHome(); }
+
+    window.onload = function() {
+        const sel = document.getElementById('reg-zone-sel');
+        db.zones.forEach(z => sel.innerHTML += `<option>${z}</option>`);
+    }
+</script>
+</body>
+</html>
