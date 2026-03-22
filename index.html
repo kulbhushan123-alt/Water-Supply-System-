@@ -1,44 +1,7 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
-<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
 
-<script>
-  // STEP 5: Apna Config Yahan Paste Karein (Jo aapne Step 2 me copy kiya tha)
-  var firebaseConfig = {
-    apiKey: "YOUR_API_KEY",
-    authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-    databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
-    projectId: "YOUR_PROJECT_ID",
-    storageBucket: "YOUR_PROJECT_ID.appspot.com",
-    messagingSenderId: "YOUR_SENDER_ID",
-    appId: "YOUR_APP_ID"
-  };
-
-  // Firebase Initialize Karein
-  firebase.initializeApp(firebaseConfig);
-  var database = firebase.database();
-
-  // Data Update Karne ka Function (Button ke liye)
-  function updateSupplyStatus(statusValue) {
-      database.ref('supply/status').set(statusValue);
-  }
-
-  // Live Data Receive Karne ka Function (Sabhi Mobile ke liye)
-  database.ref('supply/status').on('value', (snapshot) => {
-      const liveStatus = snapshot.val();
-      const box = document.getElementById('statusDisplay');
-      
-      if(liveStatus == "ON") {
-          box.innerText = "सप्लाई चालू है ✅";
-          box.style.background = "#4caf50";
-      } else {
-          box.innerText = "सप्लाई बंद है ❌";
-          box.style.background = "#f44336";
-      }
-  });
-</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
     <title>PHED पोर्टल - राजस्थान</title>
